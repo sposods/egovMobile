@@ -28,9 +28,15 @@ public class EdmManageDefaultVO implements Serializable {
 
     /** 검색Keyword */
     private String searchKeyword = "";
-
+    
     /** 검색사용여부 */
     private String searchUseYn = "";
+    
+    /** 검색시작일 */
+    private String searchExpenseStartDt = "";
+
+    /** 검색종료일 */
+    private String searchExpenseEndDt = "";
 
     /** 현재페이지 */
     private int pageIndex = 1;
@@ -211,6 +217,34 @@ public class EdmManageDefaultVO implements Serializable {
 	 */
 	public void setUniqId(String uniqId) {
 		this.uniqId = uniqId;
+	}
+
+	/**
+	 * @return the searchExpenseStartDt
+	 */
+	public String getSearchExpenseStartDt() {
+		return searchExpenseStartDt;
+	}
+
+	/**
+	 * @param searchExpenseStartDt the searchExpenseStartDt to set
+	 */
+	public void setSearchExpenseStartDt(String searchExpenseStartDt) {
+		this.searchExpenseStartDt = searchExpenseStartDt;
+	}
+
+	/**
+	 * @return the searchExpenseEndDt
+	 */
+	public String getSearchExpenseEndDt() {
+		return searchExpenseEndDt;
+	}
+
+	/**
+	 * @param searchExpenseEndDt the searchExpenseEndDt to set
+	 */
+	public void setSearchExpenseEndDt(String searchExpenseEndDt) {
+		this.searchExpenseEndDt = searchExpenseEndDt;
 	}
 
 
