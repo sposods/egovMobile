@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="EdsManageDAO">
+
+	<resultMap id="EdsManage" type="egovframework.com.edm.edm.service.EdmManageVO">
+		<result property="expenseId" 				column="EXPENSE_ID"/>
+		<result property="mberId" 					column="MBER_ID"/>
+		<result property="categoryId" 				column="CATEGORY_ID"/>
+		<result property="amount" 					column="AMOUNT"/>
+		<result property="expenseNote" 				column="EXPENSE_NOTE"/>
+		<result property="expenseDt" 				column="EXPENSE_DT"/>
+		<result property="expenseTm" 				column="EXPENSE_TM"/>
+		<result property="creatDt" 					column="CREAT_DT"/>
+		<result property="updtDt" 					column="UPDT_DT"/>
+		<result property="categoryId" 				column="CATEGORY_ID"/>
+		<result property="categoryNm" 				column="CATEGORY_NM"/>
+		<result property="mberNm" 					column="MBER_NM"/>
+		<result property="offmTelno" 				column="OFFM_TELNO"/>
+		<result property="aemailAdres" 				column="AEMAIL_ADRES"/>
+		<result property="orgnztNm" 				column="ORGNZT_NM"/>
+	</resultMap>
+
+	<select id="selectEdsList" parameterType="egovframework.com.edm.edm.service.EdmManageDefaultVO" resultType="egovMap">
+		<![CDATA[
+			SELECT SUBSTRING(EXPENSE_DT, 1, 7) AS EXPENSE_MONTH
+			       /*-- 카테고리 ID별로 가로 열을 생성합니다. (실제 카테고리 ID로 변경해 주세요)*/
+			     , SUM(CASE WHEN CATEGORY_ID = 'EXPM01' THEN AMOUNT ELSE 0 END) AS CAT001
+			     , SUM(CASE WHEN CATEGORY_ID = 'EXPM02' THEN AMOUNT ELSE 0 END) AS CAT002
+			     , SUM(CASE WHEN CATEGORY_ID = 'EXPM03' THEN AMOUNT ELSE 0 END) AS CAT003
+			     , SUM(CASE WHEN CATEGORY_ID = 'EXPM04' THEN AMOUNT ELSE 0 END) AS CAT004
+			       /*-- 총 합계 열*/
+			     , SUM(AMOUNT) AS TOTAL_MONTH_AMOUNT
+			  FROM COMTNEXPENSEMANAGE
+			 WHERE MBER_ID = #{uniqId}
+		]]>
+		<if test="searchExpenseStartDt != null and searchExpenseStartDt != ''">
+				AND STR_TO_DATE(EXPENSE_DT, '%Y-%m-%d') <![CDATA[>=]]> STR_TO_DATE(#{searchExpenseStartDt}, '%Y-%m-%d')
+		</if>
+		<if test="searchExpenseEndDt != null and searchExpenseEndDt != ''">
+				AND STR_TO_DATE(EXPENSE_DT, '%Y-%m-%d') <![CDATA[<=]]> STR_TO_DATE(#{searchExpenseEndDt}, '%Y-%m-%d')
+		</if>
+			 GROUP BY SUBSTRING(EXPENSE_DT, 1, 7)
+			 ORDER BY EXPENSE_MONTH DESC
+	</select>
+</mapper>
