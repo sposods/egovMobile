@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="EdmEdbChartGraphDAO">
+
+	<resultMap id="EdmEdbChartGraphMap" type="egovframework.com.edm.edb.service.EdmEdbChartGraph">
+		<result property="sn" 		column="SN"/>
+		<result property="mberId" 	column="MBER_ID"/>
+		<result property="xaxis" 	column="XAXIS"/>
+		<result property="yaxis" 	column="YAXIS"/>
+		<result property="lgdNm"    column="LGD_NM"/>
+		<result property="creatDt" 	column="CREAT_DT"/>
+		<result property="updtDt" 	column="UPDT_DT"/>
+	</resultMap>
+	
+	<select id="selectEdmEdbChartGraph" resultMap="EdmEdbChartGraphMap">
+		<![CDATA[		
+			SELECT  SN, MBER_ID, XAXIS, YAXIS, LGD_NM, CREAT_DT, UPDT_DT	 			  			 			  
+			  FROM	(SELECT  @rownum := @rownum + 1 AS SN, T.MBER_ID, T.XAXIS, T.YAXIS, T.LGD_NM, T.CREAT_DT, T.UPDT_DT	
+					  FROM (
+					        SELECT A.MBER_ID
+					             , SUBSTRING(REPLACE(A.EXPENSE_DT, '-', ''), 1, 6) AS XAXIS
+								 , SUM(A.AMOUNT) AS YAXIS			     
+								 , MAX(B.CODE_NM) AS LGD_NM	
+								 , SUM(A.AMOUNT) AS TOTAL_MONTH_AMOUNT
+					             , DATE_FORMAT(SYSDATE(), '%Y-%m-%d %H:%i:%s') AS CREAT_DT
+					             , DATE_FORMAT(SYSDATE(), '%Y-%m-%d %H:%i:%s') AS UPDT_DT
+						  	  FROM COMTNEXPENSEMANAGE A
+							  LEFT OUTER JOIN COMTCCMMNDETAILCODE B ON B.CODE_ID ='COM087' AND A.CATEGORY_ID = B.CODE
+							 WHERE A.MBER_ID = #{uniqId}
+		]]>
+		<if test="searchExpenseStartDt != null and searchExpenseStartDt != ''">
+					           AND STR_TO_DATE(A.EXPENSE_DT, '%Y-%m-%d') <![CDATA[>=]]> STR_TO_DATE(#{searchExpenseStartDt}, '%Y-%m-%d')
+		</if>
+		<if test="searchExpenseEndDt != null and searchExpenseEndDt != ''">
+					           AND STR_TO_DATE(A.EXPENSE_DT, '%Y-%m-%d') <![CDATA[<=]]> STR_TO_DATE(#{searchExpenseEndDt}, '%Y-%m-%d')
+		</if>
+		<![CDATA[	
+							 GROUP BY A.MBER_ID, SUBSTRING(A.EXPENSE_DT, 1, 7), A.CATEGORY_ID
+							 ORDER BY XAXIS ASC
+					       ) T , (SELECT @rownum := 0) r
+					) SUB
+			WHERE	SN = #{sn}					
+		]]>
+	</select>
+	
+	<select id="selectEdmEdbChartGraphList" parameterType="egovframework.com.edm.edb.service.EdmEdbChartGraphVO" resultType="egovMap">
+		<![CDATA[
+			SELECT  SN, MBER_ID, XAXIS, YAXIS, LGD_NM, CREAT_DT, UPDT_DT		 
+			  FROM	(SELECT  @rownum := @rownum + 1 AS SN, T.MBER_ID, T.XAXIS, T.YAXIS, T.LGD_NM, T.CREAT_DT, T.UPDT_DT	
+					  FROM (
+					        SELECT A.MBER_ID
+					             , SUBSTRING(REPLACE(A.EXPENSE_DT, '-', ''), 1, 6) AS XAXIS
+								 , SUM(A.AMOUNT) AS YAXIS			     
+								 , MAX(B.CODE_NM) AS LGD_NM	
+								 , SUM(A.AMOUNT) AS TOTAL_MONTH_AMOUNT
+					             , DATE_FORMAT(SYSDATE(), '%Y-%m-%d %H:%i:%s') AS CREAT_DT
+					             , DATE_FORMAT(SYSDATE(), '%Y-%m-%d %H:%i:%s') AS UPDT_DT
+						  	  FROM COMTNEXPENSEMANAGE A
+							  LEFT OUTER JOIN COMTCCMMNDETAILCODE B ON B.CODE_ID ='COM087' AND A.CATEGORY_ID = B.CODE
+							 WHERE A.MBER_ID = #{uniqId}
+		]]>
+		<if test="searchExpenseStartDt != null and searchExpenseStartDt != ''">
+					           AND STR_TO_DATE(A.EXPENSE_DT, '%Y-%m-%d') <![CDATA[>=]]> STR_TO_DATE(#{searchExpenseStartDt}, '%Y-%m-%d')
+		</if>
+		<if test="searchExpenseEndDt != null and searchExpenseEndDt != ''">
+					           AND STR_TO_DATE(A.EXPENSE_DT, '%Y-%m-%d') <![CDATA[<=]]> STR_TO_DATE(#{searchExpenseEndDt}, '%Y-%m-%d')
+		</if>
+		<![CDATA[	
+							 GROUP BY A.MBER_ID, SUBSTRING(A.EXPENSE_DT, 1, 7), A.CATEGORY_ID
+							 ORDER BY XAXIS ASC
+					       ) T , (SELECT @rownum := 0) r
+					) SUB
+			WHERE	1=1
+		]]>
+			<if test="searchCondition == 'mberId'">AND
+				MBER_ID LIKE CONCAT('%', #{searchKeyword}, '%')
+			</if>
+			<if test="searchCondition == 'xaxis'">AND
+				XAXIS LIKE CONCAT('%', #{searchKeyword}, '%')
+			</if>
+			<if test="searchCondition == 'yaxis'">AND
+				YAXIS LIKE CONCAT('%', #{searchKeyword}, '%')
+			</if>
+			<if test="searchCondition == 'lgdNm'">AND
+				LGD_NM LIKE CONCAT('%', #{searchKeyword}, '%')
+			</if>
+		<![CDATA[  
+			ORDER BY SN DESC
+			LIMIT  #{recordCountPerPage} OFFSET #{firstIndex}
+        ]]>
+	</select>
+	
+	<select id="selectEdmEdbChartGraphListTotCnt" parameterType="egovframework.com.edm.edb.service.EdmEdbChartGraphVO" resultType="int">
+		<![CDATA[
+			SELECT 	COUNT(*) totcnt
+			FROM 	(SELECT  @rownum := @rownum + 1 AS SN, T.MBER_ID, T.XAXIS, T.YAXIS, T.LGD_NM, T.CREAT_DT, T.UPDT_DT	
+					  FROM (
+					        SELECT A.MBER_ID
+					             , SUBSTRING(REPLACE(A.EXPENSE_DT, '-', ''), 1, 6) AS XAXIS
+								 , SUM(A.AMOUNT) AS YAXIS			     
+								 , MAX(B.CODE_NM) AS LGD_NM	
+								 , SUM(A.AMOUNT) AS TOTAL_MONTH_AMOUNT
+					             , DATE_FORMAT(SYSDATE(), '%Y-%m-%d %H:%i:%s') AS CREAT_DT
+					             , DATE_FORMAT(SYSDATE(), '%Y-%m-%d %H:%i:%s') AS UPDT_DT
+						  	  FROM COMTNEXPENSEMANAGE A
+							  LEFT OUTER JOIN COMTCCMMNDETAILCODE B ON B.CODE_ID ='COM087' AND A.CATEGORY_ID = B.CODE
+							 WHERE A.MBER_ID = #{uniqId}
+		]]>
+		<if test="searchExpenseStartDt != null and searchExpenseStartDt != ''">
+					           AND STR_TO_DATE(A.EXPENSE_DT, '%Y-%m-%d') <![CDATA[>=]]> STR_TO_DATE(#{searchExpenseStartDt}, '%Y-%m-%d')
+		</if>
+		<if test="searchExpenseEndDt != null and searchExpenseEndDt != ''">
+					           AND STR_TO_DATE(A.EXPENSE_DT, '%Y-%m-%d') <![CDATA[<=]]> STR_TO_DATE(#{searchExpenseEndDt}, '%Y-%m-%d')
+		</if>
+		<![CDATA[	
+							 GROUP BY A.MBER_ID, SUBSTRING(A.EXPENSE_DT, 1, 7), A.CATEGORY_ID
+							 ORDER BY XAXIS ASC
+					       ) T , (SELECT @rownum := 0) r
+					) SUB
+			WHERE	1=1
+		]]>		
+			<if test="searchCondition == 'mberId'">AND
+				MBER_ID LIKE CONCAT('%', #{searchKeyword}, '%')
+			</if>
+			<if test="searchCondition == 'xaxis'">AND
+				XAXIS LIKE CONCAT('%', #{searchKeyword}, '%')
+			</if>
+			<if test="searchCondition == 'yaxis'">AND
+				YAXIS LIKE CONCAT('%', #{searchKeyword}, '%')
+			</if>
+			<if test="searchCondition == 'lgdNm'">AND
+				LGD_NM LIKE CONCAT('%', #{searchKeyword}, '%')
+			</if>
+	</select>
+
+</mapper>
